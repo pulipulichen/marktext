@@ -15,8 +15,9 @@ publishing to GitHub Releases instead of Actions artifacts.
 
 - Ubuntu **24.04 amd64** VM or CT running on the home PVE server, with outbound
   HTTPS access to GitHub and enough free disk space for Electron builds.
-- A non-root service account (the examples below use `runner`) with `sudo`
-  permissions, plus `curl`, `tar`, and `git`.
+- A non-root service account (the examples below use `runner`) with
+  **passwordless `sudo`** for unattended apt/dpkg commands, plus `curl`, `tar`,
+  and `git`. Verify with `sudo -n true` as the runner user.
 - A recent GitHub Actions runner supporting Node.js 24 based actions.
 - Do not install a second runner into the existing runner's directory.
   A repository-level runner registered to `tachiyomiJ2K` does **not**
