@@ -1,5 +1,5 @@
 name: Manual Kubuntu 24.04 Build
-run-name: Kubuntu 24.04 amd64 (${{ inputs.build_ref }})
+run-name: Kubuntu 24.04 amd64 (${{ inputs.build_ref }} / ${{ inputs.runner }})
 
 on:
   workflow_dispatch:
@@ -9,14 +9,24 @@ on:
         required: true
         default: develop
         type: string
+      runner:
+        description: Build on the home PVE runner or use a GitHub-hosted runner
+        required: true
+        default: pve
+        type: choice
+        options:
+          - pve
+          - github-hosted
 
 permissions:
   contents: write
 
 jobs:
   linux-x64:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Use a dedicated repository runner on PVE by default.
+    # A GitHub-hosted fallback remains available if PVE is unavailable.
+    runs-on: ${{ fromJSON(inputs.runner == 'pve' && '["self-hosted","Linux","X64","marktext-builder"]' || '["ubuntu-24.04"]') }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
@@ -25,7 +35,7 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev gnome-keyring libsecret-1-dev libfontconfig-dev rpm xvfb xauth
+          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev gnome-keyring libsecret-1-dev libfontconfig-dev rpm xvfb xauth gh
 
       - uses: ./.github/actions/setup
 
@@ -91,6 +101,7 @@ jobs:
             Manually triggered Kubuntu 24.04 amd64 build.
 
             - Source ref: `${{ inputs.build_ref }}`
+            - Runner: `${{ inputs.runner }}`
             - Commit: `${{ steps.build-info.outputs.commit }}`
             - Workflow run: [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
 
