@@ -20,6 +20,7 @@ import { hasMarkdownSource } from './markdownSource';
 import { mergePasteIntoHeading } from './mergePasteIntoHeading';
 import { insertImageSrc, replaceImageAt, resolveImageSrc } from './pasteImage';
 import { getUrlPaste, pasteUrl } from './pasteUrl';
+import { applyTableMatrix, getTablePasteTarget, htmlTableMatrix, tsvMatrix } from './tablePaste';
 import { PasteType } from './types';
 
 // Selection and target captured before any block mutation.
@@ -517,7 +518,9 @@ function applyNormalizedPaste(
     pasteType: PasteType,
 ): void {
     const { bulletListMarker } = clipboard.muya.options;
-    const copyType = getCopyTextType(html, text, pasteType);
+    const copyType = pasteType === PasteType.NORMAL && !text && htmlTableMatrix(html)
+        ? 'html'
+        : getCopyTextType(html, text, pasteType);
 
     const { start, end } = anchorBlock.getCursor()!;
     const { text: content } = anchorBlock;
@@ -668,7 +671,39 @@ async function pasteExternalData(clipboard: Clipboard, data: IPasteData, target:
     await applyTextPaste(clipboard, anchorBlock, text, data);
 }
 
+function getTableMatrix(clipboard: Clipboard, data: IPasteData, rectangle: boolean, multipleCells: boolean): string[][] | null {
+    const { text, html, pasteType } = data;
+    if (pasteType === PasteType.NORMAL) {
+        const matrix = htmlTableMatrix(html || (isStandaloneTableHtml(text) ? text : ''));
+        if (matrix) {
+            // MarkText's own table copy includes GFM source alongside HTML; keep its inline formatting.
+            if (hasMarkdownSource(html) || /^\s*\|[^\n]*\n\s*\|(?:\s*:?-+:?\s*\|)+/.test(text)) {
+                const states = new MarkdownToState(clipboard.muya.options).generate(text);
+                if (states.length === 1 && states[0].name === 'table')
+                    return states[0].children.map(row => row.children.map(cell => cell.text));
+            }
+            return matrix;
+        }
+    }
+
+    // Plain multiline text at a regular cell caret still belongs to that cell.
+    // An explicit rectangle or tabs disambiguate spreadsheet data from prose.
+    if (!data.imageFile && (text.includes('\t') || (multipleCells && /[\r\n]/.test(text))))
+        return tsvMatrix(text);
+    return rectangle && text.length > 0 && !data.imageFile ? [[text]] : null;
+}
+
 async function applyPaste(clipboard: Clipboard, data: IPasteData): Promise<void> {
+    if (clipboard.muya.isReadOnly)
+        return;
+    const tableTarget = clipboard.selection.image ? null : getTablePasteTarget(clipboard);
+    if (tableTarget && !data.internalImage) {
+        const matrix = getTableMatrix(clipboard, data, tableTarget.rectangle, tableTarget.multipleCells);
+        if (matrix) {
+            applyTableMatrix(clipboard, tableTarget, matrix);
+            return;
+        }
+    }
     const target = clipboard.selection.image?.block ?? clipboard.selection.getTextSelection()?.anchor.block;
     if (!target || clipboard.muya.isReadOnly || !clipboard.muya.isBlockInDocument(target))
         return;

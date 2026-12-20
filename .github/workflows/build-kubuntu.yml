@@ -46,6 +46,9 @@ jobs:
           npm_config_user_agent: pnpm
           USE_ELECTRON_CLANG: '0'
 
+      - name: Test image caret and spreadsheet paste regressions
+        run: pnpm -C packages/muya exec vitest run src/selection/__tests__/elementAnchorEndpoint.spec.ts src/clipboard/__tests__/pasteCellLiteral.spec.ts src/clipboard/__tests__/pasteHandlerParity.spec.ts
+
       - name: Build Linux amd64 packages
         run: pnpm run build:linux:x64
         env:

@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 
 import type Content from '../../block/base/content';
+import type Table from '../../block/gfm/table';
 import type { Muya } from '../../muya';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Muya as MuyaClass } from '../../muya';
-import { SelectionDirection } from '../../selection/types';
+import { SelectionDirection, SelectionType } from '../../selection/types';
 
 // muyajs trims pasted table-cell text and normalizes CRLF to LF before folding
 // newlines into `<br/>`. A table cell takes the paste literally, so a stray
@@ -69,12 +70,12 @@ function stubSelection(muya: Muya, block: Content, start: number, end: number) {
     });
 }
 
-function pasteEvent(text: string) {
+function pasteEvent(text: string, html = '') {
     return {
         preventDefault() {},
         stopPropagation() {},
         clipboardData: {
-            getData: (t: string) => (t === 'text/plain' ? text : ''),
+            getData: (t: string) => (t === 'text/plain' ? text : t === 'text/html' ? html : ''),
             files: [],
             items: [],
         },
@@ -101,5 +102,71 @@ describe('paste — table cell takes text literally (muyajs parity)', () => {
         await pasteInto(muya, cell, 0, cell.text.length, 'x\r\ny');
         // newlines fold to <br/>; the carriage return must be gone, not kept.
         expect(cell.text).toBe('x<br/>y');
+    });
+});
+
+function tableOf(muya: Muya): Table {
+    return firstCellContent(muya).closestBlock('table') as Table;
+}
+
+function tableValues(muya: Muya): string[][] {
+    return tableOf(muya).getState().children.map(row => row.children.map(cell => cell.text));
+}
+
+describe('external spreadsheet matrix paste (#4)', () => {
+    const initial = '| a | b |\n| --- | --- |\n| c | d |\n';
+
+    it('fills a reversed frozen rectangle from its top-left and grows the table for Calc HTML', async () => {
+        const muya = bootMuya(initial);
+        const table = tableOf(muya);
+        muya.setSelection({
+            kind: SelectionType.TABLE,
+            tablePath: table.path,
+            anchor: { row: 1, column: 0 },
+            focus: { row: 0, column: 0 },
+        });
+        const html = '<html><body><table><tr><td>Status</td></tr><tr><td>Open</td></tr><tr><td></td></tr><tr><td>Done</td></tr></table></body></html>';
+        await muya.editor.clipboard.pasteHandler(pasteEvent('Status\nOpen\n\nDone\n', html));
+        muya.flush();
+        expect(tableValues(muya)).toEqual([['Status', 'b'], ['Open', 'd'], ['', ''], ['Done', '']]);
+        expect(muya.editor.selection.table.hasSelection).toBe(false);
+        muya.undo();
+        muya.flush();
+        expect(tableValues(muya)).toEqual([['a', 'b'], ['c', 'd']]);
+        muya.redo();
+        muya.flush();
+        expect(tableValues(muya)).toEqual([['Status', 'b'], ['Open', 'd'], ['', ''], ['Done', '']]);
+    });
+
+    it('pastes TSV at a cell caret, retaining blanks, pipes, quoted line breaks and adjacent cells', async () => {
+        const muya = bootMuya(initial);
+        const cell = tableOf(muya).cellAt(0, 1)!.firstChild!;
+        cell.setCursor(0, 0, true);
+        await muya.editor.clipboard.pasteHandler(pasteEvent('x|y\t"line 1\nline 2"\r\n\tlast\r\n'));
+        muya.flush();
+        const expected = [['a', 'x|y', 'line 1<br/>line 2'], ['c', '', 'last']];
+        expect(tableValues(muya)).toEqual(expected);
+        const reopened = bootMuya(muya.getMarkdown());
+        expect(tableValues(reopened)).toEqual(expected);
+    });
+
+    it('pastes a single HTML cell as a replacement without touching its neighbours', async () => {
+        const muya = bootMuya(initial);
+        const cell = firstCellContent(muya);
+        cell.setCursor(0, 0, true);
+        await muya.editor.clipboard.pasteHandler(pasteEvent('Hello', '<table><tr><td>Hello</td></tr></table>'));
+        muya.flush();
+        expect(tableValues(muya)).toEqual([['Hello', 'b'], ['c', 'd']]);
+    });
+});
+ 
+describe('explicit cell selection paste', () => {
+    it('preserves a plain multiline paste in a single selected cell', async () => {
+        const muya = bootMuya('| a | b |\n| --- | --- |\n| c | d |\n');
+        const table = tableOf(muya);
+        muya.editor.selection.table.selectSingleCell(table.cellAt(0, 0)!);
+        await muya.editor.clipboard.pasteHandler(pasteEvent('line1\nline2'));
+        muya.flush();
+        expect(tableValues(muya)).toEqual([['line1<br/>line2', 'b'], ['c', 'd']]);
     });
 });

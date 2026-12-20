@@ -52,7 +52,7 @@ export function resolveEndpoint(node: Node, offset: number): IAnchorFocusInfo | 
     // A selection anchored to an element carries a child index in `offset`,
     // not a character offset (#5239).
     const base = getOffsetOfParagraph(node, contentDOM);
-    const within = node === contentDOM ? textLengthBeforeChild(contentDOM, offset) : offset;
+    const within = node.nodeType === Node.ELEMENT_NODE ? textLengthBeforeChild(node, offset) : offset;
 
     return {
         offset: base + within,
@@ -143,6 +143,14 @@ export function compareParagraphsOrder(paragraph1: HTMLElement, paragraph2: HTML
 export function getTextContent(node: Node, blackList: string[] = []) {
     if (node.nodeType === Node.TEXT_NODE || blackList.length === 0)
         return node.textContent!;
+
+    // A rendered image has no DOM text, but a caret after it counts the full source token.
+    if (isElement(node) && node.tagName === 'IMG'
+        && node.parentElement?.classList.contains(CLASS_NAMES.MU_IMAGE_CONTAINER)) {
+        const raw = node.parentElement.closest(`.${CLASS_NAMES.MU_INLINE_IMAGE}`)?.getAttribute('data-raw');
+        if (raw != null)
+            return raw;
+    }
 
     let text = '';
     if (

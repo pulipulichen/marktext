@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type Content from '../../block/base/content';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Muya } from '../../muya';
 import { resolveEndpoint } from '../dom';
 
@@ -50,6 +50,41 @@ describe('resolveEndpoint — element-anchored caret', () => {
 
         expect(resolved?.offset).toBe(4);
         expect(resolved?.block).toBe(content);
+    });
+
+    it.each(['![](Attachments/example.png)', '![alt](<Attachments/my image.png>)', '![alt](my%20image.png)'])('maps both sides of a rendered image to complete source boundaries: %s', (raw) => {
+        const muya = bootMuya(raw);
+        const content = firstContent(muya);
+        const wrapper = document.createElement('span');
+        wrapper.className = 'mu-inline-image';
+        wrapper.dataset.raw = raw;
+        const container = document.createElement('span');
+        container.className = 'mu-image-container';
+        const img = document.createElement('img');
+        container.append(img);
+        wrapper.append(container);
+        content.domNode!.replaceChildren(wrapper);
+
+        expect(resolveEndpoint(container, 0)?.offset).toBe(0);
+        expect(resolveEndpoint(container, 1)?.offset).toBe(raw.length);
+        expect(resolveEndpoint(content.domNode!, 1)?.offset).toBe(raw.length);
+
+        const range = document.createRange();
+        range.setStart(container, 1);
+        range.collapse(true);
+        document.getSelection()!.removeAllRanges();
+        document.getSelection()!.addRange(range);
+        muya.editor.activeContentBlock = content;
+        expect(content.getCursor()?.start.offset).toBe(raw.length);
+        content.enterHandler({
+            key: 'Enter',
+            shiftKey: false,
+            preventDefault: vi.fn(),
+            stopPropagation: vi.fn(),
+        } as unknown as KeyboardEvent);
+        muya.flush();
+        expect(muya.getState().map(state => state.name)).toEqual(['paragraph', 'paragraph']);
+        expect(firstContent(muya).text).toBe(raw);
     });
 
     it('still reads a text-node endpoint as a character offset', () => {
