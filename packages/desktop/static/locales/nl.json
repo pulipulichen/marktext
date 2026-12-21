@@ -548,6 +548,7 @@
         "title": "Schrijfvoorkeuren",
         "autoCloseBrackets": "Haakjes automatisch sluiten",
         "autoCompleteMarkdown": "Markdown-markeringen als paar aanvullen",
+        "autoCompleteCodeBlockFence": "Codeblokafsluiting automatisch aanvullen",
         "autoCloseQuotes": "Aanhalingstekens automatisch sluiten"
       },
       "fileRepresentation": {

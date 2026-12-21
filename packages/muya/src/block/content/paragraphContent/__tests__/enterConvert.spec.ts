@@ -359,3 +359,34 @@ describe('enter on a tilde fence — converts to a fenced code-block', () => {
         expect(meta.fenceChar).toBe('`');
     });
 });
+
+describe('manual closing code fences (#6)', () => {
+    for (const opener of ['```', '```js', '~~~js']) {
+        it(`leaves ${opener} open until the user types its closing fence`, async () => {
+            const muya = bootMuya('seed\n');
+            muya.setOptions({ autoCompleteCodeBlockFence: false });
+            const content = contentByText(muya, 'seed');
+            enterWithText(muya, content, opener);
+            await flush();
+            expect(muya.getState()[0]).toMatchObject({ name: 'code-block', meta: { openFence: true } });
+            expect(muya.getMarkdown()).toBe(`${opener}\n`);
+            const code = contentByText(muya, '');
+            expect(code.domNode!.closest('pre')!.classList.contains('mu-open-fence')).toBe(true);
+            enterWithText(muya, code, `hello\n${opener.slice(0, 3)}`);
+            await flush();
+            expect(muya.getState()[0]).toMatchObject({ name: 'code-block', text: 'hello' });
+            expect(muya.getState()[0]).not.toHaveProperty('meta.openFence');
+            expect(muya.getMarkdown()).toContain(`${opener}\nhello\n${opener.slice(0, 3)}\n`);
+        });
+    }
+
+    it('reopens incomplete source without adding a closing fence', () => {
+        const muya = bootMuya('seed\n');
+        muya.setOptions({ autoCompleteCodeBlockFence: false });
+        muya.replaceContent('```js\nhello\n');
+        expect(muya.getState()[0]).toMatchObject({ name: 'code-block', meta: { openFence: true } });
+        expect(muya.getMarkdown()).not.toContain('\n```');
+        muya.replaceContent('```js\nhello\n```\n');
+        expect(muya.getState()[0]).not.toHaveProperty('meta.openFence');
+    });
+});

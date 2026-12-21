@@ -136,6 +136,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.editor.writingBehavior.autoCompleteMarkdown",
     "notes": "preferences.explanations.markdownPairs"
   },
+  "autoCompleteCodeBlockFence": {
+    "category": "editor",
+    "label": "preferences.editor.writingBehavior.autoCompleteCodeBlockFence"
+  },
   "autoPairQuote": {
     "category": "editor",
     "label": "preferences.editor.writingBehavior.autoCloseQuotes"

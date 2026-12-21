@@ -548,6 +548,7 @@
         "title": "写作偏好",
         "autoCloseBrackets": "自动关闭括号",
         "autoCompleteMarkdown": "自动补全 Markdown 成对标记",
+        "autoCompleteCodeBlockFence": "自动补全代码块结束标记",
         "autoCloseQuotes": "自动关闭引号"
       },
       "fileRepresentation": {

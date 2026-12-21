@@ -36,6 +36,7 @@ export interface ICodeBlockState {
         // Full fence info string; derive the highlighting language with firstWordOfInfo().
         lang: string;
         fenceLength?: number;
+        openFence?: boolean;
         // Absent for indented blocks. Older fenced states may omit it; readers default to backticks.
         fenceChar?: '`' | '~';
     };

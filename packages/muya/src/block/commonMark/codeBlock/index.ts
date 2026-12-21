@@ -134,6 +134,8 @@ class CodeBlock extends Parent {
         this.tagName = 'pre';
         this.meta = meta;
         this.classList = ['mu-code-block', `mu-${meta.type}-code`];
+        if (meta.openFence)
+            this.classList.push('mu-open-fence');
         if (meta.fenceChar === '~')
             this.classList.push('mu-tilde-fence');
         if (muya.options.codeBlockLineNumbers)

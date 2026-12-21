@@ -50,6 +50,7 @@ export interface PreferencesState {
 
   autoPairBracket: boolean
   autoPairMarkdownSyntax: boolean
+  autoCompleteCodeBlockFence: boolean
   autoPairQuote: boolean
   endOfLine: EndOfLine | string
   defaultEncoding: string
@@ -175,6 +176,7 @@ export const usePreferencesStore = defineStore('preferences', {
 
     autoPairBracket: true,
     autoPairMarkdownSyntax: true,
+    autoCompleteCodeBlockFence: true,
     autoPairQuote: true,
     endOfLine: 'default',
     defaultEncoding: 'utf8',

@@ -153,6 +153,11 @@
     "type": "boolean",
     "default": true
   },
+  "autoCompleteCodeBlockFence": {
+    "description": "Editor--Automatically close fenced code blocks",
+    "type": "boolean",
+    "default": true
+  },
   "autoPairQuote": {
     "description": "Editor--Automatic completion of quotes",
     "type": "boolean",

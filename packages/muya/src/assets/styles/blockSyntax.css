@@ -1014,8 +1014,26 @@ pre.mu-frontmatter span.mu-codeblock-content:first-of-type:empty::after {
 }
 
 /* code html math ...code block style */
+pre.mu-frontmatter {
+    padding: 2em 1em 1em;
+    background: transparent;
+    border: 1px solid var(--editor-color-30);
+    border-left: 3px solid var(--editor-color-50);
+}
+
+pre.mu-frontmatter::before {
+    position: absolute;
+    top: 0.4em;
+    left: 1em;
+    color: var(--editor-color-50);
+    font-family: sans-serif;
+    font-size: 0.85em;
+    font-weight: 600;
+    content: attr(frontMatterLabel);
+}
+
 pre.mu-active.mu-frontmatter::before {
-    content: attr(frontMatterStart);
+    content: attr(frontMatterLabel) '  ' attr(frontMatterStart);
 }
 
 pre.mu-active.mu-frontmatter::after {
@@ -1042,13 +1060,20 @@ pre.mu-active[data-role='vega-lite']::after {
     content: '```';
 }
 
+pre.mu-active.mu-fenced-code.mu-open-fence::after {
+    content: none;
+}
+
 /* A tilde-fenced code block draws its own fence character in the marker. */
 pre.mu-active.mu-fenced-code.mu-tilde-fence::before,
 pre.mu-active.mu-fenced-code.mu-tilde-fence::after {
     content: '~~~';
 }
 
-pre.mu-active.mu-frontmatter::before,
+pre.mu-active.mu-fenced-code.mu-tilde-fence.mu-open-fence::after {
+    content: none;
+}
+
 pre.mu-active.mu-frontmatter::after,
 pre.mu-active[data-role='mermaid']::before,
 pre.mu-active[data-role='mermaid']::after,
@@ -1065,7 +1090,6 @@ pre.mu-active.mu-math-container::after {
     font-weight: 100;
 }
 
-pre.mu-active.mu-frontmatter::before,
 pre.mu-active[data-role='mermaid']::before,
 pre.mu-active[data-role='vega-lite']::before,
 pre.mu-active.mu-math-container::before,

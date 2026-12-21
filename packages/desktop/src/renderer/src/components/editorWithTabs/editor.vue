@@ -181,6 +181,7 @@ const {
   preferLooseListItem,
   autoPairBracket,
   autoPairMarkdownSyntax,
+  autoCompleteCodeBlockFence,
   autoPairQuote,
   bulletListMarker,
   orderListDelimiter,
@@ -609,6 +610,10 @@ watch(autoPairBracket, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
     editor.value.setOptions({ autoPairBracket: value })
   }
+})
+
+watch(autoCompleteCodeBlockFence, (value) => {
+  editor.value?.setOptions({ autoCompleteCodeBlockFence: value })
 })
 
 watch(autoPairMarkdownSyntax, (value, oldValue) => {
@@ -1761,6 +1766,7 @@ onMounted(() => {
     preferLooseListItem: preferLooseListItem.value,
     autoPairBracket: autoPairBracket.value,
     autoPairMarkdownSyntax: autoPairMarkdownSyntax.value,
+    autoCompleteCodeBlockFence: autoCompleteCodeBlockFence.value,
     trimUnnecessaryCodeBlockEmptyLines: trimUnnecessaryCodeBlockEmptyLines.value,
     autoPairQuote: autoPairQuote.value,
     bulletListMarker: bulletListMarker.value,

@@ -378,9 +378,6 @@ describe('codeBlock — setting lang promotes an indented block to fenced', () =
 
 describe('stateToMarkdown — frontmatter round-trip', () => {
     it('round-trips a YAML frontmatter block', () => {
-        // FRONT_REG (utils/marked/frontMatter.ts) requires two newlines
-        // after the closing `---`, so canonical YAML frontmatter has a
-        // blank line before the document body.
         const md = `---
 title: hello
 author: world
@@ -389,5 +386,27 @@ author: world
 # body
 `;
         expect(roundTrip(md)).toBe(md);
+    });
+});
+
+describe('obsidian properties (#5)', () => {
+    it('recognizes a closing delimiter directly before the body and retains YAML indentation and whitespace', () => {
+        const yaml = '\n  title: hello\ntags:\n  - test\nnotes: |+\n  value---\n  ---\n\n';
+        const md = `---\n${yaml}\n---\n# Body\n`;
+        const states = parse(md);
+        expect(states[0]).toMatchObject({ name: 'frontmatter', text: yaml });
+        expect(states[1]).toMatchObject({ name: 'atx-heading', text: '# Body' });
+        expect(parse(roundTrip(md))[0]).toEqual(states[0]);
+    });
+
+    it('accepts metadata at EOF, including an empty header', () => {
+        expect(parse('---\ntitle: test\n---')[0]).toMatchObject({ name: 'frontmatter', text: 'title: test' });
+        expect(parse('---\n---')[0]).toMatchObject({ name: 'frontmatter', text: '' });
+    });
+
+    it('does not consume an unmatched horizontal rule or fenced YAML', () => {
+        expect(parse('---\n\n# Body')[0].name).toBe('thematic-break');
+        expect(parse('# Body\n\n---\n\nMore')[1].name).toBe('thematic-break');
+        expect(parse('```yaml\ntitle: test\n```')[0].name).toBe('code-block');
     });
 });

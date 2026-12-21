@@ -75,7 +75,7 @@ class LangInputContent extends Content {
     // fence does (#5060).
     private _convertToDiagramIfNeeded() {
         const codeBlock = this.parent;
-        if (!codeBlock?.outMostBlock)
+        if (!codeBlock?.outMostBlock || codeBlock.meta.openFence)
             return;
 
         const type = diagramTypeOfLang(firstWordOfInfo(codeBlock.lang));

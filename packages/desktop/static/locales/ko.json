@@ -548,6 +548,7 @@
         "title": "작성 환경설정",
         "autoCloseBrackets": "괄호 자동 닫기",
         "autoCompleteMarkdown": "Markdown 기호 쌍 자동 완성",
+        "autoCompleteCodeBlockFence": "코드 블록 닫기 기호 자동 완성",
         "autoCloseQuotes": "따옴표 자동 닫기"
       },
       "fileRepresentation": {

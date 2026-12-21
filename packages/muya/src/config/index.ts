@@ -325,6 +325,7 @@ export const MUYA_DEFAULT_OPTIONS = {
     preferLooseListItem: true,
     autoPairBracket: true,
     autoPairMarkdownSyntax: true,
+    autoCompleteCodeBlockFence: true,
     autoPairQuote: true,
     bulletListMarker: '-',
     orderListDelimiter: '.',

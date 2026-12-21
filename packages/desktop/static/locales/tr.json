@@ -548,6 +548,7 @@
         "title": "Yazım tercihleri",
         "autoCloseBrackets": "Parantezleri otomatik kapat",
         "autoCompleteMarkdown": "Markdown işaretlerini çift olarak tamamla",
+        "autoCompleteCodeBlockFence": "Kod bloğu kapanışını otomatik tamamla",
         "autoCloseQuotes": "Tırnakları otomatik kapat"
       },
       "fileRepresentation": {

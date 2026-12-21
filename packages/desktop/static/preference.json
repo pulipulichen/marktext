@@ -30,6 +30,7 @@
   "editorLineWidth": "",
   "autoPairBracket": true,
   "autoPairMarkdownSyntax": true,
+  "autoCompleteCodeBlockFence": true,
   "autoPairQuote": true,
   "endOfLine": "default",
   "defaultEncoding": "utf8",

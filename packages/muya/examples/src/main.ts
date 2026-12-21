@@ -116,6 +116,7 @@ const INITIAL_OPTIONS = {
     // Editing behavior
     autoPairBracket: true,
     autoPairMarkdownSyntax: true,
+    autoCompleteCodeBlockFence: true,
     autoPairQuote: true,
     autoCheck: false,
     autoMoveCheckedToEnd: false,

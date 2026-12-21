@@ -53,6 +53,7 @@ export interface UserPreferences extends RecoveryPreferences {
   trimUnnecessaryCodeBlockEmptyLines: boolean
   autoPairBracket: boolean
   autoPairMarkdownSyntax: boolean
+  autoCompleteCodeBlockFence: boolean
   autoPairQuote: boolean
   endOfLine: 'default' | 'lf' | 'crlf'
   defaultEncoding:

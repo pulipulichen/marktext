@@ -385,7 +385,7 @@ export default class ExportMarkdown {
         const result = [];
         result.push(startToken);
         const { text } = state;
-        const lines = text.split('\n');
+        const lines = text === '' && state.meta.lang === 'yaml' ? [] : text.split('\n');
 
         for (const line of lines)
             result.push(`${line}\n`);
@@ -432,13 +432,16 @@ export default class ExportMarkdown {
             const fenceChar: '`' | '~'
                 = meta.fenceChar === '~' || lang.includes('`') ? '~' : '`';
             const fence = fenceChar.repeat(
-                this._codeFenceLength(text, meta.fenceLength, fenceChar),
+                meta.openFence ? (meta.fenceLength ?? 3) : this._codeFenceLength(text, meta.fenceLength, fenceChar),
             );
             result.push(`${indent}${lang ? `${fence}${lang}\n` : `${fence}\n`}`);
-            textList.forEach((text) => {
-                result.push(`${indent}${text}\n`);
-            });
-            result.push(`${indent}${fence}\n`);
+            if (text || !meta.openFence) {
+                textList.forEach((text) => {
+                    result.push(`${indent}${text}\n`);
+                });
+            }
+            if (!meta.openFence)
+                result.push(`${indent}${fence}\n`);
         }
         else {
             textList.forEach((text) => {

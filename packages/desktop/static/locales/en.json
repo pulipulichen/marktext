@@ -548,6 +548,7 @@
         "title": "Writing preferences",
         "autoCloseBrackets": "Auto close brackets",
         "autoCompleteMarkdown": "Auto-pair Markdown markers",
+        "autoCompleteCodeBlockFence": "Auto-complete closing code block fences",
         "autoCloseQuotes": "Auto close quotes"
       },
       "fileRepresentation": {

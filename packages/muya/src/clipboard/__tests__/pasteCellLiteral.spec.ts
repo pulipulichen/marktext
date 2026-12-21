@@ -140,7 +140,7 @@ describe('external spreadsheet matrix paste (#4)', () => {
 
     it('pastes TSV at a cell caret, retaining blanks, pipes, quoted line breaks and adjacent cells', async () => {
         const muya = bootMuya(initial);
-        const cell = tableOf(muya).cellAt(0, 1)!.firstChild!;
+        const cell = tableOf(muya).cellAt(0, 1)!.firstContentInDescendant()!;
         cell.setCursor(0, 0, true);
         await muya.editor.clipboard.pasteHandler(pasteEvent('x|y\t"line 1\nline 2"\r\n\tlast\r\n'));
         muya.flush();
@@ -159,7 +159,7 @@ describe('external spreadsheet matrix paste (#4)', () => {
         expect(tableValues(muya)).toEqual([['Hello', 'b'], ['c', 'd']]);
     });
 });
- 
+
 describe('explicit cell selection paste', () => {
     it('preserves a plain multiline paste in a single selected cell', async () => {
         const muya = bootMuya('| a | b |\n| --- | --- |\n| c | d |\n');

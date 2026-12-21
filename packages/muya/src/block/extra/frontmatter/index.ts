@@ -80,6 +80,7 @@ class Frontmatter extends Parent {
         this.meta = meta;
         this.classList = ['mu-frontmatter'];
         const [start, end] = delimiters(meta);
+        this.attributes.frontMatterLabel = `${muya.i18n.t('Front Matter')} · ${meta.lang.toUpperCase()}`;
         this.attributes.frontMatterStart = start;
         this.attributes.frontMatterEnd = end;
         this.createDomNode();

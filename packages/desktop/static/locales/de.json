@@ -548,6 +548,7 @@
         "title": "Schreibeinstellungen",
         "autoCloseBrackets": "Klammern automatisch schließen",
         "autoCompleteMarkdown": "Markdown-Zeichen paarweise ergänzen",
+        "autoCompleteCodeBlockFence": "Codeblock-Endmarkierung automatisch ergänzen",
         "autoCloseQuotes": "Anführungszeichen automatisch schließen"
       },
       "fileRepresentation": {

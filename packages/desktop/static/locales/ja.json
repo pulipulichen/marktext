@@ -548,6 +548,7 @@
         "title": "執筆設定",
         "autoCloseBrackets": "括弧を自動で閉じる",
         "autoCompleteMarkdown": "Markdown 記号のペアを自動補完",
+        "autoCompleteCodeBlockFence": "コードブロックの閉じフェンスを自動補完",
         "autoCloseQuotes": "引用符を自動で閉じる"
       },
       "fileRepresentation": {

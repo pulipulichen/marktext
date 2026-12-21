@@ -19,6 +19,7 @@ export interface IMuyaOptions {
     preferLooseListItem: boolean;
     autoPairBracket: boolean;
     autoPairMarkdownSyntax: boolean;
+    autoCompleteCodeBlockFence: boolean;
     autoPairQuote: boolean;
     bulletListMarker: string;
     orderListDelimiter: string;

@@ -12,6 +12,7 @@ import { CLASS_NAMES, HTML_TAGS, VOID_HTML_TAGS } from '../../../config';
 import { ChangeSource } from '../../../types';
 import { adjustOffset, escapeHTML, firstGraphemeLength, firstWordOfInfo, lastGraphemeLength, lineBounds } from '../../../utils';
 import { computeLineCount, repositionLineNumberSpans, syncLineNumbersSpans } from '../../../utils/codeBlockLineNumbers';
+import { createDiagramState, diagramTypeOfLang } from '../../../utils/diagram/fence';
 import { getHighlightHtml, MARKER_HASH } from '../../../utils/highlightHTML';
 import prism, { loadedLanguages, transformAliasToOrigin, walkTokens } from '../../../utils/prism/index';
 import { tabText } from '../../../utils/tab';
@@ -251,6 +252,30 @@ class CodeBlockContent extends Content {
 
     override enterHandler(event: KeyboardEvent): void {
         event.preventDefault();
+
+        const container = this._codeContainer;
+        if (container?.blockName === 'code-block' && container.meta.openFence && !event.shiftKey) {
+            const { start, end } = this.getCursor()!;
+            const lines = this.text.split('\n');
+            const last = lines[lines.length - 1];
+            const marker = container.meta.fenceChar ?? '`';
+            const closing = last.trimEnd().replace(/^ {0,3}/, '');
+            if (start.offset === end.offset && end.offset === this.text.length
+                && closing.length >= (container.meta.fenceLength ?? 3)
+                && closing.split('').every(char => char === marker)) {
+                const state = container.getState();
+                delete state.meta.openFence;
+                state.text = lines.slice(0, -1).join('\n');
+                const diagram = diagramTypeOfLang(firstWordOfInfo(state.meta.lang));
+                const replacementState = diagram ? createDiagramState(diagram, state.text) : state;
+                const replacement = ScrollPage.loadBlock(replacementState.name).create(this.muya, replacementState);
+                container.replaceWith(replacement);
+                const paragraph = ScrollPage.loadBlock('paragraph').create(this.muya, { name: 'paragraph', text: '' });
+                replacement.parent!.insertAfter(paragraph, replacement);
+                paragraph.firstContentInDescendant()?.setCursor(0, 0, true);
+                return;
+            }
+        }
 
         if (event.shiftKey) {
             let cursorBlock;

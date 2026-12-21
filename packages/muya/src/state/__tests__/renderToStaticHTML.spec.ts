@@ -178,6 +178,13 @@ describe('renderToStaticHTML', () => {
             expect(on).toContain('<h1>Body</h1>');
         });
 
+        it('renders YAML metadata as literal text, not HTML (#5)', () => {
+            const html = renderToStaticHTML('---\ntitle: "<b>literal</b>"\n---\n# Body', { frontMatter: true });
+            expect(html).toContain('&lt;b&gt;literal&lt;/b&gt;');
+            expect(html).not.toContain('<b>literal</b>');
+            expect(html).toContain('<h1>Body</h1>');
+        });
+
         it('honours footnote option (off by default)', () => {
             const off = renderToStaticHTML(
                 'See [^1].\n\n[^1]: footnote body',

@@ -146,6 +146,7 @@ export function applyTableMatrix(clipboard: Clipboard, target: ITablePasteTarget
 
         clipboard.selection.table.clear();
         const first = table.cellAt(row, column)?.firstChild;
-        first?.setCursor(first.text.length, first.text.length, true);
+        if (first?.isContent())
+            first.setCursor(first.text.length, first.text.length, true);
     });
 }

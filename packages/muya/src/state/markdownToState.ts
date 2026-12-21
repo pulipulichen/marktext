@@ -26,6 +26,7 @@ interface IMarkdownToStateOptions {
     texMathDoubleBackslash: boolean;
     trimUnnecessaryCodeBlockEmptyLines: boolean;
     frontMatter: boolean;
+    autoCompleteCodeBlockFence?: boolean;
     multilineBlockquote?: boolean;
     githubAlerts?: boolean;
     fancyLists?: boolean;
@@ -290,7 +291,7 @@ export class MarkdownToState {
         switch (token.type) {
             case 'frontmatter': {
                 const { lang, style, text } = token;
-                value = text.replace(/^\s+/, '').replace(/\s$/, '');
+                value = lang === 'yaml' ? text : text.replace(/^\s+/, '').replace(/\s$/, '');
 
                 state = {
                     name: 'frontmatter' as const,
@@ -486,8 +487,13 @@ export class MarkdownToState {
             value = value.replace(/\n+$/, '').replace(/^\n+/, '');
         }
 
+        const openFence = this._options.autoCompleteCodeBlockFence === false && fence
+            && !raw.split('\n').slice(1).some((line) => {
+                const closing = line.trimEnd().replace(/^ {0,3}/, '');
+                return closing.length >= fence.fenceLength && closing.split('').every(char => char === fence.fenceChar);
+            });
         const diagramType = diagramTypeOfLang(lang);
-        if (diagramType)
+        if (diagramType && !openFence)
             return createDiagramState(diagramType, value);
 
         // walkTokens adds 'fenced', which marked's declared codeBlockStyle type omits.
@@ -499,6 +505,7 @@ export class MarkdownToState {
                 lang: info,
                 ...(isFenced && fenceLength && fenceLength > 3 ? { fenceLength } : {}),
                 ...(isFenced ? { fenceChar: fenceChar ?? '`' } : {}),
+                ...(isFenced && openFence ? { openFence: true } : {}),
             },
             text: value,
         };

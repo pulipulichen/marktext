@@ -548,6 +548,7 @@
         "title": "Настройки написания",
         "autoCloseBrackets": "Автоматически закрывать скобки",
         "autoCompleteMarkdown": "Дополнять парные маркеры Markdown",
+        "autoCompleteCodeBlockFence": "Автоматически закрывать блоки кода",
         "autoCloseQuotes": "Автоматически закрывать кавычки"
       },
       "fileRepresentation": {

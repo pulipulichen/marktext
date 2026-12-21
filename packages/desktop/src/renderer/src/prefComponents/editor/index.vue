@@ -117,6 +117,12 @@
           :on-change="(value) => onSelectChange('autoPairMarkdownSyntax', value)"
         />
         <bool
+          id="setting-autoCompleteCodeBlockFence"
+          :description="preferenceLabel('autoCompleteCodeBlockFence')"
+          :bool="autoCompleteCodeBlockFence"
+          :on-change="(value) => onSelectChange('autoCompleteCodeBlockFence', value)"
+        />
+        <bool
           id="setting-autoPairQuote"
           :description="preferenceLabel('autoPairQuote')"
           :bool="autoPairQuote"
@@ -261,6 +267,7 @@ const {
   lineHeight,
   autoPairBracket,
   autoPairMarkdownSyntax,
+  autoCompleteCodeBlockFence,
   autoPairQuote,
   tabSize,
   endOfLine,

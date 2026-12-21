@@ -548,6 +548,7 @@
         "title": "Preferências de escrita",
         "autoCloseBrackets": "Fechar colchetes automaticamente",
         "autoCompleteMarkdown": "Completar pares de marcadores Markdown",
+        "autoCompleteCodeBlockFence": "Completar automaticamente o fechamento de blocos de código",
         "autoCloseQuotes": "Fechar aspas automaticamente"
       },
       "fileRepresentation": {

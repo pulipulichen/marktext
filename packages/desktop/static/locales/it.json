@@ -548,6 +548,7 @@
         "title": "Preferenze di scrittura",
         "autoCloseBrackets": "Chiusura automatica delle parentesi",
         "autoCompleteMarkdown": "Completamento delle coppie di marcatori Markdown",
+        "autoCompleteCodeBlockFence": "Completa automaticamente la chiusura dei blocchi di codice",
         "autoCloseQuotes": "Chiusura automatica delle virgolette"
       },
       "fileRepresentation": {

@@ -58,7 +58,7 @@ const TABLE_BLOCK_REG = /^\|.*?(\\*)\|.*?(\\*)\|/;
 
 type BlockConversion
     = | { kind: 'math' }
-        | { kind: 'code'; lang: string; fenceChar: '`' | '~' }
+        | { kind: 'code'; lang: string; fenceChar: '`' | '~'; fenceLength: number }
         | { kind: 'table' }
         | { kind: 'html'; tagName: string }
         | { kind: 'multiline-blockquote' }
@@ -85,7 +85,7 @@ function matchBlockConversion(
 
     const fence = parseFenceLine(text);
     if (fence)
-        return { kind: 'code', lang: firstWordOfInfo(fence.info), fenceChar: fence.fenceChar };
+        return { kind: 'code', lang: fence.info.trim(), fenceChar: fence.fenceChar, fenceLength: fence.fenceLength };
 
     const tableMatch = TABLE_BLOCK_REG.exec(text);
     if (tableMatch && isLengthEven(tableMatch[1]) && isLengthEven(tableMatch[2]))
@@ -309,9 +309,10 @@ class ParagraphContent extends Format {
             }
 
             case 'code': {
-                const { lang, fenceChar } = match;
-                const diagramType = diagramTypeOfLang(lang);
-                if (diagramType) {
+                const { lang, fenceChar, fenceLength } = match;
+                const openFence = !this.muya.options.autoCompleteCodeBlockFence;
+                const diagramType = diagramTypeOfLang(firstWordOfInfo(lang));
+                if (diagramType && !openFence) {
                     const state = createDiagramState(diagramType);
                     const diagramBlock = ScrollPage.loadBlock(state.name).create(
                         this.muya,
@@ -329,6 +330,8 @@ class ParagraphContent extends Format {
                             lang,
                             type: 'fenced',
                             fenceChar,
+                            ...(fenceLength > 3 ? { fenceLength } : {}),
+                            ...(openFence ? { openFence: true } : {}),
                         },
                         text: '',
                     };
