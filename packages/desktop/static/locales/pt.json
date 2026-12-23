@@ -191,6 +191,7 @@
     "copyImage": "Copiar imagem",
     "copyRelativeImagePath": "Copiar caminho relativo da imagem",
     "copyAbsoluteImagePath": "Copiar caminho absoluto da imagem",
+    "openImageWithDefaultApplication": "Abrir imagem com a aplicação predefinida",
     "cut": "Cortar",
     "copy": "Copiar",
     "paste": "Colar",
@@ -1023,7 +1024,8 @@
       "copyImage": "Copiar imagem",
       "copied": "Imagem copiada para a área de transferência",
       "saveFailed": "Não foi possível salvar a imagem: {error}",
-      "copyFailed": "Não foi possível copiar a imagem: {error}"
+      "copyFailed": "Não foi possível copiar a imagem: {error}",
+      "openFailed": "Não foi possível abrir a imagem: {error}"
     },
     "notifications": {
       "notificationNotFound": "Notificação não encontrada"

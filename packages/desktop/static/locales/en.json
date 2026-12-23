@@ -191,6 +191,7 @@
     "copyImage": "Copy Image",
     "copyRelativeImagePath": "Copy Relative Image Path",
     "copyAbsoluteImagePath": "Copy Absolute Image Path",
+    "openImageWithDefaultApplication": "Open Image with Default Application",
     "cut": "Cut",
     "copy": "Copy",
     "paste": "Paste",
@@ -1023,7 +1024,8 @@
       "copyImage": "Copy image",
       "copied": "Image copied to the clipboard",
       "saveFailed": "Could not save the image: {error}",
-      "copyFailed": "Could not copy the image: {error}"
+      "copyFailed": "Could not copy the image: {error}",
+      "openFailed": "Could not open the image: {error}"
     },
     "notifications": {
       "notificationNotFound": "Notification not found"

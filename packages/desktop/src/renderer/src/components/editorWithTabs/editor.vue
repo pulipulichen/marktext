@@ -1037,6 +1037,8 @@ const handleCopyPaste = (type: unknown) => {
 const handleImageContextMenu = (event: MouseEvent) => {
   showImageContextMenu(event, currentFile.value?.pathname, t, (error) => {
     void notice.notify({ title: t('editor.mediaViewer.copyFailed', { error: String(error) }), type: 'error' })
+  }, (error) => {
+    void notice.notify({ title: t('editor.mediaViewer.openFailed', { error: String(error) }), type: 'error' })
   })
 }
 

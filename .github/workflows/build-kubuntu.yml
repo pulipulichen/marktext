@@ -49,6 +49,9 @@ jobs:
       - name: Test image caret and spreadsheet paste regressions
         run: pnpm -C packages/muya exec vitest run src/selection/__tests__/elementAnchorEndpoint.spec.ts src/clipboard/__tests__/pasteCellLiteral.spec.ts src/clipboard/__tests__/pasteHandlerParity.spec.ts
 
+      - name: Test image context menu regressions
+        run: pnpm -C packages/desktop exec vitest run test/unit/specs/image-context-menu.spec.ts test/unit/specs/context-menu-locales.spec.ts
+
       - name: Build Linux amd64 packages
         run: pnpm run build:linux:x64
         env:

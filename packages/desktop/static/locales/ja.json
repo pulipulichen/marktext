@@ -191,6 +191,7 @@
     "copyImage": "画像をコピー",
     "copyRelativeImagePath": "画像の相対パスをコピー",
     "copyAbsoluteImagePath": "画像の絶対パスをコピー",
+    "openImageWithDefaultApplication": "既定のアプリケーションで画像を開く",
     "cut": "切り取り",
     "copy": "コピー",
     "paste": "貼り付け",
@@ -1023,7 +1024,8 @@
       "copyImage": "画像をコピー",
       "copied": "画像をクリップボードにコピーしました",
       "saveFailed": "画像を保存できませんでした : {error}",
-      "copyFailed": "画像をコピーできませんでした : {error}"
+      "copyFailed": "画像をコピーできませんでした : {error}",
+      "openFailed": "画像を開けませんでした：{error}"
     },
     "notifications": {
       "notificationNotFound": "通知が見つかりません"

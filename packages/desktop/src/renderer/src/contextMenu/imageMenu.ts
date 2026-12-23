@@ -10,12 +10,21 @@ interface ImageCopyAction {
 }
 
 /** Use the rendered file URL, which Muya has already resolved against the document. */
-export const imageFilePaths = (src: string, documentPath?: string): { absolute: string; relative: string | null } | null => {
-  if (!documentPath || !window.path.isAbsolute(documentPath)) return null
+const absoluteImagePath = (src: string): string | null => {
   try {
     if (new URL(src).protocol !== 'file:') return null
     const absolute = window.path.normalize(clipboardImagePath(src))
-    if (!window.path.isAbsolute(absolute)) return null
+    return window.path.isAbsolute(absolute) ? absolute : null
+  } catch {
+    return null
+  }
+}
+
+export const imageFilePaths = (src: string, documentPath?: string): { absolute: string; relative: string | null } | null => {
+  if (!documentPath || !window.path.isAbsolute(documentPath)) return null
+  const absolute = absoluteImagePath(src)
+  if (!absolute) return null
+  try {
     const relative = window.path.relative(window.path.dirname(documentPath), absolute)
     return {
       absolute,
@@ -69,13 +78,33 @@ export const showImageContextMenu = (
   event: MouseEvent,
   documentPath: string | undefined,
   translate: (key: string) => string,
-  onError: (error: unknown) => void
+  onError: (error: unknown) => void,
+  onOpenError: (error: unknown) => void = onError
 ): boolean => {
   if (!(event.target instanceof HTMLImageElement)) return false
   // Handle images before Muya's reading-mode menu and Electron's native text menu.
   event.preventDefault()
   event.stopPropagation()
   const items: ContextMenuItem[] = createImageCopyActions(event.target, documentPath, translate, onError)
+  const src = event.target.getAttribute('src') ?? ''
+  // Without a document directory, Muya can turn relative paths into ambiguous
+  // file://host URLs. Only an explicit hostless absolute URL is safe then.
+  const hasDocumentPath = !!documentPath && window.path.isAbsolute(documentPath)
+  const absolute = hasDocumentPath || /^file:\/\/\//i.test(src) ? absoluteImagePath(src) : null
+  if (absolute) {
+    items.push({
+      id: 'open-image-default-application',
+      label: translate('contextMenu.openImageWithDefaultApplication'),
+      click: () => {
+        void (async() => {
+          const isImage = await window.fileUtils.isImageFile(absolute)
+          if (!isImage) throw new Error(`File missing or not a supported image: ${absolute}`)
+          const error = await window.electron.shell.openPath(absolute)
+          if (error) throw new Error(error)
+        })().catch(onOpenError)
+      }
+    })
+  }
   popupContextMenu(items, { x: event.clientX, y: event.clientY })
   return true
 }

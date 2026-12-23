@@ -191,6 +191,7 @@
     "copyImage": "复制图片",
     "copyRelativeImagePath": "复制图片相对路径",
     "copyAbsoluteImagePath": "复制图片绝对路径",
+    "openImageWithDefaultApplication": "使用默认应用程序打开图片",
     "cut": "剪切",
     "copy": "复制",
     "paste": "粘贴",
@@ -1018,7 +1019,8 @@
       "copyImage": "复制图片",
       "copied": "图片已复制到剪贴板",
       "saveFailed": "无法保存图片：{error}",
-      "copyFailed": "无法复制图片：{error}"
+      "copyFailed": "无法复制图片：{error}",
+      "openFailed": "无法打开图片：{error}"
     },
     "notifications": {
       "notificationNotFound": "未找到通知"

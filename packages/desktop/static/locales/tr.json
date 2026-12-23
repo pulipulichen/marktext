@@ -191,6 +191,7 @@
     "copyImage": "Resmi kopyala",
     "copyRelativeImagePath": "Resmin göreli yolunu kopyala",
     "copyAbsoluteImagePath": "Resmin mutlak yolunu kopyala",
+    "openImageWithDefaultApplication": "Resmi varsayılan uygulamayla aç",
     "cut": "Kes",
     "copy": "Kopyala",
     "paste": "Yapıştır",
@@ -1023,7 +1024,8 @@
       "copyImage": "Görseli kopyala",
       "copied": "Görsel panoya kopyalandı",
       "saveFailed": "Görsel kaydedilemedi: {error}",
-      "copyFailed": "Görsel kopyalanamadı: {error}"
+      "copyFailed": "Görsel kopyalanamadı: {error}",
+      "openFailed": "Görsel açılamadı: {error}"
     },
     "notifications": {
       "notificationNotFound": "Bildirim bulunamadı"

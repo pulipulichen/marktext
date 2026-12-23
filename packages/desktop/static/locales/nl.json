@@ -191,6 +191,7 @@
     "copyImage": "Afbeelding kopiëren",
     "copyRelativeImagePath": "Relatief afbeeldingspad kopiëren",
     "copyAbsoluteImagePath": "Absoluut afbeeldingspad kopiëren",
+    "openImageWithDefaultApplication": "Afbeelding openen met standaardtoepassing",
     "cut": "Knippen",
     "copy": "Kopiëren",
     "paste": "Plakken",
@@ -1023,7 +1024,8 @@
       "copyImage": "Afbeelding kopiëren",
       "copied": "Afbeelding naar het klembord gekopieerd",
       "saveFailed": "Kan de afbeelding niet opslaan: {error}",
-      "copyFailed": "Kan de afbeelding niet kopiëren: {error}"
+      "copyFailed": "Kan de afbeelding niet kopiëren: {error}",
+      "openFailed": "Kan de afbeelding niet openen: {error}"
     },
     "notifications": {
       "notificationNotFound": "Melding niet gevonden"

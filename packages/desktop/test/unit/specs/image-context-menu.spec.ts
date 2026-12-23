@@ -22,7 +22,12 @@ vi.mock('@/util/clipboard', async(importOriginal) => ({
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubGlobal('path', createPlatformPath(false))
-  vi.stubGlobal('electron', { process: { platform: 'linux' }, clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } })
+  vi.stubGlobal('electron', {
+    process: { platform: 'linux' },
+    clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+    shell: { openPath: vi.fn().mockResolvedValue('') }
+  })
+  vi.stubGlobal('fileUtils', { isImageFile: vi.fn().mockResolvedValue(true) })
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -193,7 +198,7 @@ describe('image context menu actions', () => {
       expect(event.defaultPrevented).toBe(true)
       expect(readingMenu).not.toHaveBeenCalled()
       const items = vi.mocked(popupContextMenu).mock.calls[0][0] as ContextMenuItem[]
-      expect(items.map(item => item.label)).toEqual(['contextMenu.copyImage', 'contextMenu.copyRelativeImagePath', 'contextMenu.copyAbsoluteImagePath'])
+      expect(items.map(item => item.label)).toEqual(['contextMenu.copyImage', 'contextMenu.copyRelativeImagePath', 'contextMenu.copyAbsoluteImagePath', 'contextMenu.openImageWithDefaultApplication'])
     } finally {
       engine.destroy()
       app.unmount()
@@ -208,15 +213,16 @@ describe('image context menu actions', () => {
     const event = new MouseEvent('contextmenu', { clientX: 12, clientY: 34, cancelable: true })
     Object.defineProperty(event, 'target', { value: image })
     const onError = vi.fn()
-    expect(showImageContextMenu(event, documentPath, key => key, onError)).toBe(true)
+    const onOpenError = vi.fn()
+    expect(showImageContextMenu(event, documentPath, key => key, onError, onOpenError)).toBe(true)
     expect(event.defaultPrevented).toBe(true)
     const items = vi.mocked(popupContextMenu).mock.calls.at(-1)?.[0] as ContextMenuItem[]
-    return { items, onError }
+    return { items, onError, onOpenError }
   }
 
   it('copies image bytes and both file paths from the clicked image', async() => {
     const { items } = open('file:///tmp/assets/a.png?mucache=1', '/tmp/note.md')
-    expect(items.map(item => item.label)).toEqual(['contextMenu.copyImage', 'contextMenu.copyRelativeImagePath', 'contextMenu.copyAbsoluteImagePath'])
+    expect(items.map(item => item.label)).toEqual(['contextMenu.copyImage', 'contextMenu.copyRelativeImagePath', 'contextMenu.copyAbsoluteImagePath', 'contextMenu.openImageWithDefaultApplication'])
     items[0].click?.()
     await vi.waitFor(() => expect(readImagePng).toHaveBeenCalledWith('file:///tmp/assets/a.png?mucache=1'))
     expect(copyImageToClipboard).toHaveBeenCalledOnce()
@@ -228,7 +234,46 @@ describe('image context menu actions', () => {
 
   it('still offers image copy for remote images and unsaved documents', () => {
     expect(open('https://example.com/image.png', '/tmp/note.md').items).toHaveLength(1)
-    expect(open('file:///tmp/image.png').items).toHaveLength(1)
+    expect(open('file://assets/image.png').items).toHaveLength(1)
+    expect(open('./image.png').items).toHaveLength(1)
+    expect(open('data:image/png;base64,AA==', '/tmp/note.md').items).toHaveLength(1)
+  })
+
+  it.each<[string, string | undefined, string]>([
+    ['file:///tmp/assets/%E5%9C%96%20%2520%23.png?mucache=1#preview', '/tmp/note.md', '/tmp/assets/圖 %20#.png'],
+    ['file:///tmp/absolute.png', undefined, '/tmp/absolute.png']
+  ])('opens the actual local file %s with its default application', async(src, documentPath, expected) => {
+    const { items, onOpenError } = open(src, documentPath)
+    items.find(item => item.id === 'open-image-default-application')?.click?.()
+    await vi.waitFor(() => expect(window.electron.shell.openPath).toHaveBeenCalledWith(expected))
+    expect(window.fileUtils.isImageFile).toHaveBeenCalledWith(expected)
+    expect(onOpenError).not.toHaveBeenCalled()
+  })
+
+  it('opens Windows paths including files on another drive', async() => {
+    vi.stubGlobal('path', createPlatformPath(true))
+    window.electron.process.platform = 'win32'
+    const { items } = open('file:///D:/assets/a%20b.png', 'C:\\notes\\note.md')
+    items.find(item => item.id === 'open-image-default-application')?.click?.()
+    await vi.waitFor(() => expect(window.electron.shell.openPath).toHaveBeenCalledWith('D:\\assets\\a b.png'))
+  })
+
+  it('reports missing files instead of opening them', async() => {
+    vi.mocked(window.fileUtils.isImageFile).mockResolvedValueOnce(false)
+    const { items, onError, onOpenError } = open('file:///tmp/missing.png', '/tmp/note.md')
+    items.find(item => item.id === 'open-image-default-application')?.click?.()
+    await vi.waitFor(() => expect(onOpenError).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('/tmp/missing.png') })))
+    expect(window.electron.shell.openPath).not.toHaveBeenCalled()
+    expect(onError).not.toHaveBeenCalled()
+  })
+
+  it.each(['No application is associated with this file', new Error('IPC failed')])('reports shell open failures: %s', async(error) => {
+    const shellOpen = vi.mocked(window.electron.shell.openPath)
+    if (typeof error === 'string') shellOpen.mockResolvedValueOnce(error)
+    else shellOpen.mockRejectedValueOnce(error)
+    const { items, onOpenError } = open('file:///tmp/image.png', '/tmp/note.md')
+    items.find(item => item.id === 'open-image-default-application')?.click?.()
+    await vi.waitFor(() => expect(onOpenError).toHaveBeenCalledWith(expect.objectContaining({ message: typeof error === 'string' ? error : error.message })))
   })
 
   it('reports failed image copies', async() => {

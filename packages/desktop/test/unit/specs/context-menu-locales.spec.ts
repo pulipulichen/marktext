@@ -9,13 +9,14 @@ const __dirname = path.dirname(__filename)
 const localesDir = path.resolve(__dirname, '../../../static/locales')
 
 describe('context menu locale coverage', () => {
-  it('defines image clipboard actions for every supported desktop locale', () => {
+  it('defines image context menu actions for every supported desktop locale', () => {
     for (const language of getSupportedLanguages()) {
       const locale = JSON.parse(fs.readFileSync(path.join(localesDir, `${language}.json`), 'utf8'))
-      for (const key of ['copyImage', 'copyRelativeImagePath', 'copyAbsoluteImagePath']) {
+      for (const key of ['copyImage', 'copyRelativeImagePath', 'copyAbsoluteImagePath', 'openImageWithDefaultApplication']) {
         expect(locale.contextMenu[key], `${language} contextMenu.${key}`).toEqual(expect.any(String))
         expect(locale.contextMenu[key]).not.toBe('')
       }
+      expect(locale.editor.mediaViewer.openFailed).toContain('{error}')
     }
   })
 
